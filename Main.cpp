@@ -1,9 +1,10 @@
 ﻿#include "Main.h"
-#include <iostream>
-#include <fstream>
+#include <cstring>
+#include <vector>
 
 using namespace std;
 
+#if defined(_WIN32)
 //定义DLL程序的入口函数
 BOOL APIENTRY DllMain(HANDLE hModule, DWORD ul_reason_for_call, LPVOID lpReserved)
 {
@@ -17,16 +18,18 @@ BOOL APIENTRY DllMain(HANDLE hModule, DWORD ul_reason_for_call, LPVOID lpReserve
     }
     return TRUE;
 }
+#endif
 
 //=============================================================================
 // 输出函数1号：输出简笔顶底端点
 //=============================================================================
 void Func1(int nCount, float *pOut, float *pHigh, float *pLow, float *pIgnore)
 {
+    (void)pIgnore;
     std::vector<float> high(pHigh, pHigh + nCount);
     std::vector<float> low(pLow, pLow + nCount);
     std::vector<float> out = Bi1(nCount, high, low);
-    memset(pOut, 0, nCount);
+    memset(pOut, 0, static_cast<size_t>(nCount) * sizeof(float));
     for (int i = 0; i < nCount; i++)
     {
         pOut[i] = out[i];
@@ -38,10 +41,11 @@ void Func1(int nCount, float *pOut, float *pHigh, float *pLow, float *pIgnore)
 //=============================================================================
 void Func2(int nCount, float *pOut, float *pHigh, float *pLow, float *pIgnore)
 {
+    (void)pIgnore;
     std::vector<float> high(pHigh, pHigh + nCount);
     std::vector<float> low(pLow, pLow + nCount);
     std::vector<float> out = Bi2(nCount, high, low);
-    memset(pOut, 0, nCount);
+    memset(pOut, 0, static_cast<size_t>(nCount) * sizeof(float));
     for (int i = 0; i < nCount; i++)
     {
         pOut[i] = out[i];
@@ -57,7 +61,7 @@ void Func3(int nCount, float *pOut, float *pIn, float *pHigh, float *pLow)
     std::vector<float> high(pHigh, pHigh + nCount);
     std::vector<float> low(pLow, pLow + nCount);
     std::vector<float> out = Duan1(nCount, bi, high, low);
-    memset(pOut, 0, nCount);
+    memset(pOut, 0, static_cast<size_t>(nCount) * sizeof(float));
     for (int i = 0; i < nCount; i++)
     {
         pOut[i] = out[i];
@@ -73,7 +77,7 @@ void Func4(int nCount, float *pOut, float *pIn, float *pHigh, float *pLow)
     std::vector<float> high(pHigh, pHigh + nCount);
     std::vector<float> low(pLow, pLow + nCount);
     std::vector<float> out = Duan2(nCount, bi, high, low);
-    memset(pOut, 0, nCount);
+    memset(pOut, 0, static_cast<size_t>(nCount) * sizeof(float));
     for (int i = 0; i < nCount; i++)
     {
         pOut[i] = out[i];
@@ -89,7 +93,7 @@ void Func5(int nCount, float *pOut, float *pIn, float *pHigh, float *pLow)
     std::vector<float> high(pHigh, pHigh + nCount);
     std::vector<float> low(pLow, pLow + nCount);
     std::vector<Pivot> ZhongShuList = ZS(nCount, bi, high, low);
-    memset(pOut, 0, nCount);
+    memset(pOut, 0, static_cast<size_t>(nCount) * sizeof(float));
     for (size_t i = 0; i < ZhongShuList.size(); i++)
     {
         Pivot ZhongShuOne = ZhongShuList.at(i);
@@ -109,7 +113,7 @@ void Func6(int nCount, float *pOut, float *pIn, float *pHigh, float *pLow)
     std::vector<float> high(pHigh, pHigh + nCount);
     std::vector<float> low(pLow, pLow + nCount);
     std::vector<Pivot> ZhongShuList = ZS(nCount, bi, high, low);
-    memset(pOut, 0, nCount);
+    memset(pOut, 0, static_cast<size_t>(nCount) * sizeof(float));
     for (size_t i = 0; i < ZhongShuList.size(); i++)
     {
         Pivot ZhongShuOne = ZhongShuList.at(i);
@@ -129,7 +133,7 @@ void Func7(int nCount, float *pOut, float *pIn, float *pHigh, float *pLow)
     std::vector<float> high(pHigh, pHigh + nCount);
     std::vector<float> low(pLow, pLow + nCount);
     std::vector<Pivot> ZhongShuList = ZS(nCount, bi, high, low);
-    memset(pOut, 0, nCount);
+    memset(pOut, 0, static_cast<size_t>(nCount) * sizeof(float));
     for (size_t i = 0; i < ZhongShuList.size(); i++)
     {
         Pivot ZhongShuOne = ZhongShuList.at(i);
@@ -147,7 +151,7 @@ void Func8(int nCount, float *pOut, float *pIn, float *pHigh, float *pLow)
     std::vector<float> high(pHigh, pHigh + nCount);
     std::vector<float> low(pLow, pLow + nCount);
     std::vector<Pivot> ZhongShuList = ZS(nCount, bi, high, low);
-    memset(pOut, 0, nCount);
+    memset(pOut, 0, static_cast<size_t>(nCount) * sizeof(float));
     for (size_t i = 0; i < ZhongShuList.size(); i++)
     {
         Pivot ZhongShuOne = ZhongShuList.at(i);
@@ -167,12 +171,12 @@ void Func9(int nCount, float *pOut, float *pIn, float *pHigh, float *pLow)
     std::vector<float> high(pHigh, pHigh + nCount);
     std::vector<float> low(pLow, pLow + nCount);
     std::vector<Pivot> ZhongShuList = ZS(nCount, bi, high, low);
-    memset(pOut, 0, nCount);
+    memset(pOut, 0, static_cast<size_t>(nCount) * sizeof(float));
     for (size_t i = 0; i < ZhongShuList.size(); i++)
     {
         Pivot ZhongShuOne = ZhongShuList.at(i);
         float c = 1;
-        for (int j = i - 1; j >= 0; j--)
+        for (int j = static_cast<int>(i) - 1; j >= 0; j--)
         {
             if (ZhongShuList.at(j).direction == ZhongShuList.at(i).direction)
             {
@@ -205,12 +209,32 @@ static PluginTCalcFuncInfo Info[] =
 
 BOOL RegisterTdxFunc(PluginTCalcFuncInfo **pInfo)
 {
+    if (pInfo == NULL)
+    {
+        return FALSE;
+    }
     if (*pInfo == NULL)
     {
         *pInfo = Info;
-
         return TRUE;
     }
 
+    return FALSE;
+}
+
+BOOL ChanlunCall(int nFuncMark, int nCount, float *pOut, float *a, float *b, float *c)
+{
+    if (pOut == NULL || nCount < 0)
+    {
+        return FALSE;
+    }
+    for (int i = 0; Info[i].nFuncMark != 0; i++)
+    {
+        if (Info[i].nFuncMark == static_cast<unsigned short>(nFuncMark) && Info[i].pCallFunc != NULL)
+        {
+            Info[i].pCallFunc(nCount, pOut, a, b, c);
+            return TRUE;
+        }
+    }
     return FALSE;
 }

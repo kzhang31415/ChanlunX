@@ -1,6 +1,8 @@
 ﻿#ifndef __CHANLUNXG_H__
 #define __CHANLUNXG_H__
 
+#include "Portable.h"
+
 #pragma pack(push, 1)
 
 #define ASK_ALL -1
@@ -207,21 +209,23 @@ typedef struct tag_PlugInfo
 //回调函数,取数据接口
 typedef long(CALLBACK *PDATAIOFUNC)(char *Code, short nSetCode, short DataType, void *pData, short nDataNum, NTime, NTime, BYTE nTQ, unsigned long);
 
+#if defined(_WIN32)
 #ifdef __cplusplus
 extern "C"
 {
 #endif
     //注册回调函数
-    __declspec(dllexport) void RegisterDataInterface(PDATAIOFUNC pfn);
+    CHANLUNX_API void RegisterDataInterface(PDATAIOFUNC pfn);
     //得到版权信息
-    __declspec(dllexport) void GetCopyRightInfo(LPPLUGIN info);
+    CHANLUNX_API void GetCopyRightInfo(LPPLUGIN info);
     //按最近数据计算(nDataNum为ASK_ALL表示所有数据)
-    __declspec(dllexport) BOOL InputInfoThenCalc1(char *Code, short nSetCode, int Value[4], short DataType, short nDataNum, BYTE nTQ, unsigned long unused);
+    CHANLUNX_API BOOL InputInfoThenCalc1(char *Code, short nSetCode, int Value[4], short DataType, short nDataNum, BYTE nTQ, unsigned long unused);
     //选取区段计算
-    __declspec(dllexport) BOOL InputInfoThenCalc2(char *Code, short nSetCode, int Value[4], short DataType, NTime time1, NTime time2, BYTE nTQ, unsigned long unused);
+    CHANLUNX_API BOOL InputInfoThenCalc2(char *Code, short nSetCode, int Value[4], short DataType, NTime time1, NTime time2, BYTE nTQ, unsigned long unused);
 #ifdef __cplusplus
 };
 #endif
+#endif /* _WIN32 */
 
 #pragma pack(pop)
 #endif
