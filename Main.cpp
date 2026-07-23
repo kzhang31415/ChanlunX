@@ -194,7 +194,8 @@ void Func9(int nCount, float *pOut, float *pIn, float *pHigh, float *pLow)
     }
 }
 
-static PluginTCalcFuncInfo Info[] =
+// Aligned for Apple ld chained fixups / 64-bit pointer loads.
+alignas(void *) static PluginTCalcFuncInfo Info[] =
     {
         {1, &Func1},
         {2, &Func2},
