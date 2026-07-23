@@ -1,7 +1,7 @@
 ﻿#ifndef __CHANLUNZB_H__
 #define __CHANLUNZB_H__
 
-#include <windows.h>
+#include "Portable.h"
 
 #pragma pack(push, 1)
 
@@ -105,22 +105,39 @@ extern "C"
     /********************************************************************/
     //******************************通达信******************************//
     /********************************************************************/
-    __declspec(dllexport) BOOL RegisterTdxFunc(PluginTCalcFuncInfo **pInfo);
+    CHANLUNX_API BOOL RegisterTdxFunc(PluginTCalcFuncInfo **pInfo);
+
+    /* Direct C ABI entry points (macOS dylib / Linux .so / Java JNA) */
+    CHANLUNX_API void Func1(int nCount, float *pOut, float *pHigh, float *pLow, float *pIgnore);
+    CHANLUNX_API void Func2(int nCount, float *pOut, float *pHigh, float *pLow, float *pIgnore);
+    CHANLUNX_API void Func3(int nCount, float *pOut, float *pIn, float *pHigh, float *pLow);
+    CHANLUNX_API void Func4(int nCount, float *pOut, float *pIn, float *pHigh, float *pLow);
+    CHANLUNX_API void Func5(int nCount, float *pOut, float *pIn, float *pHigh, float *pLow);
+    CHANLUNX_API void Func6(int nCount, float *pOut, float *pIn, float *pHigh, float *pLow);
+    CHANLUNX_API void Func7(int nCount, float *pOut, float *pIn, float *pHigh, float *pLow);
+    CHANLUNX_API void Func8(int nCount, float *pOut, float *pIn, float *pHigh, float *pLow);
+    CHANLUNX_API void Func9(int nCount, float *pOut, float *pIn, float *pHigh, float *pLow);
+
+    /* Convenience dispatcher: nFuncMark 1..9 */
+    CHANLUNX_API BOOL ChanlunCall(int nFuncMark, int nCount, float *pOut, float *a, float *b, float *c);
+
+#if defined(_WIN32)
     /********************************************************************/
     //************************交易师 大智慧******************************//
     /********************************************************************/
-    __declspec(dllexport) int WINAPI RUNMODE();
-    __declspec(dllexport) int WINAPI KXFX(CALCINFO *pData);     // K线方向
-    __declspec(dllexport) int WINAPI KXBH(CALCINFO *pData);     // K线包含
-    __declspec(dllexport) int WINAPI KXBH2VAR(CALCINFO *pData); // K线包含处理
-    __declspec(dllexport) int WINAPI KXBHG(CALCINFO *pData);    // K线包含处理后的高
-    __declspec(dllexport) int WINAPI KXBHD(CALCINFO *pData);    // K线包含处理后的低
-    __declspec(dllexport) int WINAPI BI(CALCINFO *pData);       // 笔端点
-    __declspec(dllexport) int WINAPI DUANVAR(CALCINFO *pData);  // 段端点
-    __declspec(dllexport) int WINAPI ZSZGVAR(CALCINFO *pData);  // 中枢高
-    __declspec(dllexport) int WINAPI ZSZDVAR(CALCINFO *pData);  // 中枢低
-    __declspec(dllexport) int WINAPI ZSSEVAR(CALCINFO *pData);  // 中枢开始结束
-    __declspec(dllexport) int WINAPI ZSFXVAR(CALCINFO *pData);  // 中枢方向
+    CHANLUNX_API int WINAPI RUNMODE();
+    CHANLUNX_API int WINAPI KXFX(CALCINFO *pData);     // K线方向
+    CHANLUNX_API int WINAPI KXBH(CALCINFO *pData);     // K线包含
+    CHANLUNX_API int WINAPI KXBH2VAR(CALCINFO *pData); // K线包含处理
+    CHANLUNX_API int WINAPI KXBHG(CALCINFO *pData);    // K线包含处理后的高
+    CHANLUNX_API int WINAPI KXBHD(CALCINFO *pData);    // K线包含处理后的低
+    CHANLUNX_API int WINAPI BI(CALCINFO *pData);       // 笔端点
+    CHANLUNX_API int WINAPI DUANVAR(CALCINFO *pData);  // 段端点
+    CHANLUNX_API int WINAPI ZSZGVAR(CALCINFO *pData);  // 中枢高
+    CHANLUNX_API int WINAPI ZSZDVAR(CALCINFO *pData);  // 中枢低
+    CHANLUNX_API int WINAPI ZSSEVAR(CALCINFO *pData);  // 中枢开始结束
+    CHANLUNX_API int WINAPI ZSFXVAR(CALCINFO *pData);  // 中枢方向
+#endif
 
 #ifdef __cplusplus
 };

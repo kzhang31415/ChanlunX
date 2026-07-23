@@ -1,14 +1,42 @@
 # ChanlunX
 
-通达信缠论分析插件 — 基于通达信 DLL 扩展机制，在主图上绘制笔、线段、中枢。
+通达信缠论分析插件 — 基于 DLL / dylib 扩展机制，输出笔、线段、中枢。
+
+也可作为跨平台共享库，从 Java（JNA）或其他语言按函数表 / 直接符号调用。
 
 ## 前置条件
 
 - CMake >= 3.20
-- MSVC（Visual Studio 2019+，需支持 C++17）
-- 通达信金融终端
+- C++17 编译器
+  - Windows: MSVC（Visual Studio 2019+）
+  - macOS: Apple Clang / Xcode Command Line Tools
+  - Linux: GCC / Clang
+- 通达信金融终端（仅 Windows 插件安装场景需要）
+- Java 11+ 与 Maven（仅 Java 示例需要）
 
 ## 编译
+
+### macOS（生成 `libChanlunX.dylib`）
+
+```bash
+mkdir build && cd build
+cmake -DCMAKE_BUILD_TYPE=Release ..
+cmake --build .
+```
+
+产物：`build/libChanlunX.dylib`
+
+### Linux（生成 `libChanlunX.so`）
+
+```bash
+mkdir build && cd build
+cmake -DCMAKE_BUILD_TYPE=Release ..
+cmake --build .
+```
+
+产物：`build/libChanlunX.so`
+
+### Windows（生成 `ChanlunX.dll`）
 
 ```cmd
 mkdir build && cd build
@@ -25,12 +53,45 @@ cmake --build . --config Release
 
 > 编译产物为 `ChanlunX.dll`，需与通达信位数匹配。
 
-## 安装
+## 从 Java 调用（JNA）
+
+共享库导出稳定 C ABI，可直接当“函数表 / API”使用：
+
+| 符号 | 作用 |
+|------|------|
+| `RegisterTdxFunc` | 注册并返回通达信风格函数表（编号 1–9） |
+| `Func1` … `Func9` | 直接调用各算法入口 |
+| `ChanlunCall` | 按编号分发：`ChanlunCall(n, count, out, a, b, c)` |
+
+macOS 示例：
+
+```bash
+# 1) 编译 dylib
+mkdir -p build && cd build && cmake -DCMAKE_BUILD_TYPE=Release .. && cmake --build . && cd ..
+
+# 2) 让 JVM 能找到 dylib
+export DYLD_LIBRARY_PATH="$PWD/build"
+
+# 3) 运行 Java 示例
+mvn -q -f java/pom.xml exec:java -Dexec.mainClass=com.chanlunx.ChanlunXExample
+```
+
+也可传入绝对路径：
+
+```bash
+mvn -q -f java/pom.xml exec:java \
+  -Dexec.mainClass=com.chanlunx.ChanlunXExample \
+  -Dexec.args="$PWD/build/libChanlunX.dylib"
+```
+
+核心绑定见 `java/src/main/java/com/chanlunx/ChanlunX.java`。
+
+## 安装（通达信 / Windows）
 
 1. 将 `ChanlunX.dll` 复制到通达信安装目录的 `T0002\dlls\`
 2. 在通达信中绑定该 DLL 为 **2 号插件函数**
 
-## DLL 函数一览
+## DLL / dylib 函数一览
 
 | 编号 | 功能 | 调用签名 |
 |------|------|----------|
@@ -43,6 +104,16 @@ cmake --build . --config Release
 | 7 | 中枢起止信号（1=起点, 2=终点） | `(7, FRAC, H, L)` |
 | 8 | 中枢方向 | `(8, FRAC, H, L)` |
 | 9 | 同方向第 N 个中枢 | `(9, FRAC, H, L)` |
+
+C 原型（全部为 `extern "C"`）：
+
+```c
+typedef void (*pPluginFUNC)(int nCount, float *pOut, float *a, float *b, float *c);
+
+BOOL RegisterTdxFunc(PluginTCalcFuncInfo **pInfo);
+void Func2(int nCount, float *pOut, float *pHigh, float *pLow, float *pIgnore);
+BOOL ChanlunCall(int nFuncMark, int nCount, float *pOut, float *a, float *b, float *c);
+```
 
 ## 主图公式
 
