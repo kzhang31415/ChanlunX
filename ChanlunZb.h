@@ -3,9 +3,11 @@
 
 #include "Portable.h"
 
-#pragma pack(push, 1)
-
 // 函数(数据个数,输出,输入a,输入b,输入c)
+//
+// NOTE: Do not pack this struct. pack(1) places pCallFunc at offset 2, which
+// breaks pointer fixups on Apple ld (macOS dylib) and is generally unsafe on
+// 64-bit ABIs. Natural alignment keeps the function-pointer slot aligned.
 typedef void (*pPluginFUNC)(int nCount, float *pOut, float *a, float *b, float *c);
 
 typedef struct tagPluginTCalcFuncInfo
@@ -13,6 +15,8 @@ typedef struct tagPluginTCalcFuncInfo
     unsigned short nFuncMark; // 函数编号
     pPluginFUNC pCallFunc;    // 函数地址
 } PluginTCalcFuncInfo;
+
+#pragma pack(push, 1)
 
 /********************************************************************/
 //******************************大智慧******************************//
